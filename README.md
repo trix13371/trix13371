@@ -10,11 +10,11 @@
 
 Исторический ручной прогон: 18 из 24 кейсов. Шесть оставшихся областей дополнительно проверены автоматизированно с отдельной трассировкой. Расширенный набор содержит 16 UI- и 21 параметризованную API-проверку: own/team-доступ, независимый запрет изменения и удаления, сохранность данных, административные ограничения. Добавлен воспроизводимый разбор ожидаемого 403 через Chromium DevTools Protocol с контрольными ответами 200/401/404.
 
-Исходная UI-версия прошла GitHub Actions. Расширение проверено локально; результаты нового CI будут доступны после публикации изменений. Исторические ручные проверки и текущие автотесты не складываются в число уникальных сценариев.
+Расширение прошло [GitHub Actions на Linux 7 декабря](https://github.com/trix13371/espocrm-qa-portfolio/actions/runs/47815344435): JUnit содержит 37 успешных запусков; диагностический JSON и снимок доступны в артефактах. Исторические ручные проверки и текущие автотесты не складываются в число уникальных сценариев.
 
 Стек: Python, pytest, requests, Playwright, Chromium DevTools Protocol, Docker Compose, MariaDB, GitHub Actions.
 
-[Репозиторий](https://github.com/trix13371/espocrm-qa-portfolio) | [Кейсы](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/manual-cases.md) | [Результаты и доказательства](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/run-log.md) | [Успешный CI-прогон](https://github.com/trix13371/espocrm-qa-portfolio/actions/runs/41627758379)
+[Репозиторий](https://github.com/trix13371/espocrm-qa-portfolio) | [Кейсы](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/manual-cases.md) | [Результаты и доказательства](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/run-log.md) | [Успешный CI-прогон расширения](https://github.com/trix13371/espocrm-qa-portfolio/actions/runs/47815344435)
 
 [Матрица REST API](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/access-api.md) | [Новая трассировка и результаты](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/growth-results.md) | [Диагностика 403](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/access-diagnostic.md)
 
