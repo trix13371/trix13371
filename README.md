@@ -8,11 +8,15 @@
 
 Сквозной бизнес-кейс на сторонней ERP: заказ на 5 единиц, отгрузка 3, отмена оставшихся 2, возврат 1 и отдельная credit note. Проверяются резерв, остаток, чистая отгрузка и сумма к оплате; код продукта не меняется.
 
-22 автоматизированных теста: 6 малых тестов клиента/запуска стенда, 14 интеграционных и 2 сценария Chromium. Отдельно проверяются политики счёта по заказанному/доставленному количеству, повторные действия, права продавца, склада и бухгалтера. Состояние независимо сверяется read-only SQL. В репозитории есть источники бизнес-правил, таблица решений, риски, реальные снимки и JSON-отчёт. Ручной исследовательский маршрут подготовлен отдельно и пока не выполнен.
+Текущий набор: **25 passed + 1 strict XFAIL**; отдельно Firefox smoke — 1 passed. Проверяются политики счёта, повторные действия и права продавца, склада и бухгалтера. Read-only SQL независимо сверяет состояние. Параллельное подтверждение двух заказов воспроизвело резерв 10 при остатке 8: открыт дефект, тест сохраняет исходное ожидание и выполняется как известное падение, не как passed.
+
+Отдельный интерактивный проход через UI охватывает три роли, настоящий диалог backorder, возврат и частичную credit note. Семь сверок подтверждают итог: склад 6, резерв 0, чистая отгрузка 2, задолженность 2000 USD. Это отдельное выполнение; личный ручной маршрут владельца остаётся Not run.
 
 Стек: Python, pytest, requests, Odoo JSON-2, PostgreSQL, Playwright, Docker Compose, GitHub Actions.
 
 [Репозиторий](https://github.com/trix13371/odoo-order-to-cash-qa) | [Бизнес-правила](https://github.com/trix13371/odoo-order-to-cash-qa/blob/main/docs/business-rules.md) | [Результаты](https://github.com/trix13371/odoo-order-to-cash-qa/blob/main/docs/results.md) | [CI](https://github.com/trix13371/odoo-order-to-cash-qa/actions/workflows/business-tests.yml)
+
+[Интерактивный UI-кейс](https://github.com/trix13371/odoo-order-to-cash-qa/blob/main/docs/interactive-ui-run.md) | [Открытый дефект резервирования](https://github.com/trix13371/odoo-order-to-cash-qa/issues/2)
 
 ### 2. EspoCRM: процесс продаж, UI/API-регрессия и диагностика доступа
 
@@ -20,7 +24,7 @@
 
 Исторический ручной прогон: 18 из 24 кейсов. Шесть оставшихся областей дополнительно проверены автоматизированно с отдельной трассировкой. Расширенный набор содержит 16 UI- и 21 параметризованную API-проверку: own/team-доступ, независимый запрет изменения и удаления, сохранность данных, административные ограничения. Добавлен воспроизводимый разбор ожидаемого 403 через Chromium DevTools Protocol с контрольными ответами 200/401/404.
 
-Расширение прошло [GitHub Actions на Linux 7 декабря](https://github.com/trix13371/espocrm-qa-portfolio/actions/runs/47815344435): JUnit содержит 37 успешных запусков; диагностический JSON и снимок доступны в артефактах. Исторические ручные проверки и текущие автотесты не складываются в число уникальных сценариев.
+Текущий [CI-прогон 8 декабря](https://github.com/trix13371/espocrm-qa-portfolio/actions/runs/48098246258): **39 passed** (16 UI, 21 API, 2 проверки экспорта диагностики), отдельно Firefox smoke — 5 passed. HTML/JUnit и сокращённые traces со снимками доступны в артефактах; сетевые данные и авторизация из traces исключены. Отдельное ожидаемое падение проверяет сам механизм сохранения диагностики. Исторические ручные проверки и повторные браузерные запуски не складываются в число уникальных сценариев.
 
 Стек: Python, pytest, requests, Playwright, Chromium DevTools Protocol, Docker Compose, MariaDB, GitHub Actions.
 
@@ -28,17 +32,23 @@
 
 [Матрица REST API](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/access-api.md) | [Новая трассировка и результаты](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/growth-results.md) | [Диагностика 403](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/access-diagnostic.md)
 
+[Диагностика падений](https://github.com/trix13371/espocrm-qa-portfolio/blob/main/docs/failure-diagnostics.md) | [Исправленный дефект инфраструктуры и ретест](https://github.com/trix13371/espocrm-qa-portfolio/issues/2)
+
 ### 3. Task API: проверка API и целостности данных
 
 Учебный сервис личных задач. Регистрация, авторизация, CRUD, фильтрация, пагинация, отзыв токенов и разграничение доступа двух пользователей. Отдельный акцент на неизменности данных после отклонённого запроса и сохранении после перезапуска.
 
-114 автоматизированных проверок с учётом параметризации, контрольные SQL-запросы и Postman-коллекция из 30 последовательных запросов с динамическими токенами и ID. pytest и Newman запускаются в GitHub Actions. Описан обнаруженный и исправленный дефект с регрессионной проверкой.
+**142 passed** с учётом параметризации: HTTP/SQL, JSON Schema 2020-12 для реальных ответов и негативные проверки схем, ограничения локальной нагрузочной цели. Postman-коллекция: 30 последовательных запросов с динамическими токенами и ID; pytest и Newman запускаются в GitHub Actions с отчётами.
+
+Locust: три независимых локальных профиля на 1/5/10 пользователей по 30 секунд, всего **8702 запроса без ошибок**. Проверяются все этапы CRUD, целостность SQLite и отсутствие оставшихся задач. Время ответа приведено с условиями эксперимента, без заявления production SLA. GitHub Issues связывают требование, исторический дефект U+0000, существующее исправление и свежий ретест.
 
 [Диагностический разбор](https://github.com/trix13371/api-qa-practice/blob/main/docs/diagnostic-guide.md): HTTP 500 на U+0000, разница в проверке длины Python/SQLite, исправление и проверки неизменности данных.
 
 Стек: Python, pytest, requests, Postman, Newman, SQL, SQLite, Flask, GitHub Actions.
 
 [Репозиторий](https://github.com/trix13371/api-qa-practice) | [Тест-план](https://github.com/trix13371/api-qa-practice/blob/main/docs/test-plan.md) | [Postman](https://github.com/trix13371/api-qa-practice/tree/main/postman) | [Баг-репорт](https://github.com/trix13371/api-qa-practice/blob/main/docs/bug-report-001.md)
+
+[Контракты ответов](https://github.com/trix13371/api-qa-practice/blob/main/docs/response-contracts.md) | [Нагрузочный эксперимент](https://github.com/trix13371/api-qa-practice/blob/main/docs/load-experiment.md) | [Цикл дефекта и ретест](https://github.com/trix13371/api-qa-practice/blob/main/docs/issue-lifecycle.md)
 
 ### 4. SauceDemo: ручное тестирование интернет-магазина
 
@@ -52,6 +62,6 @@
 
 ## Инструменты и практика
 
-Ручное тестирование, чек-листы, тест-кейсы, баг-репорты, позитивные и негативные сценарии. HTTP, REST API, JSON, Postman. Python, pytest, requests, Playwright. SQL и SQLite, локальный стенд MariaDB. Git, Docker Compose и GitHub Actions.
+Ручное тестирование, тест-дизайн, чек-листы, тест-кейсы, баг-репорты, позитивные и негативные сценарии. HTTP, REST API, JSON, JSON Schema, Postman/Newman. Python, pytest, requests, Playwright (Chromium/Firefox), Locust. SQL: PostgreSQL, SQLite и локальный стенд MariaDB. Git, GitHub Issues, Docker Compose и GitHub Actions.
 
 Все работы являются самостоятельными учебными проектами. Фактические результаты и ограничения приведены в репозиториях; коммерческий стаж ими не подменяется.
