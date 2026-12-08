@@ -2,7 +2,7 @@
 
 Ищу **Junior QA / QA Intern**: ручное тестирование и автоматизация на Python. **Удалённо, полный день · Пенза · английский B1.**
 
-Самостоятельно работаю с **Postman и SQL**. Python, pytest, requests и Playwright изучаю на учебных проектах.
+Работаю с **Postman и SQL**. Python, pytest, requests и Playwright изучаю на учебных проектах.
 
 ## Два основных проекта
 
